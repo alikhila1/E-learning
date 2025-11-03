@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>watch</title>
+
+    <!-- font awesome cdn link  -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+
+    <!-- custom css file link  -->
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+    <header class="header">
+
+        <section class="flex">
+
+            <a href="home.html" class="logo">Enicar</a>
+
+            <form action="search.html" method="post" class="search-form">
+                <input type="text" name="search_box" required placeholder="search courses..." maxlength="100">
+                <button type="submit" class="fas fa-search"></button>
+            </form>
+            <div id="google_translate_element"></div>
+            <div class="icons">
+                <div id="menu-btn" class="fas fa-bars"></div>
+                <div id="search-btn" class="fas fa-search"></div>
+                <div id="user-btn" class="fas fa-user"></div>
+                <div id="toggle-btn" class="fas fa-sun"></div>
+            </div>
+
+            <div class="profile">
+                <img src="images/pic-1.jpg" class="image" alt="">
+                <h3 class="name">Khila Ali</h3>
+                <p class="role">student</p>
+                <a href="profile.html" class="btn">view profile</a>
+                <div class="flex-btn">
+                    <a href="login.html" style="background-color: red;" class="option-btn">Logout</a>
+                </div>
+            </div>
+
+        </section>
+
+    </header>
+
+    <div class="side-bar">
+
+        <div id="close-btn">
+            <i class="fas fa-times"></i>
+        </div>
+
+        <div class="profile">
+            <img src="images/pic-1.jpg" class="image" alt="">
+            <h3 class="name">Khila Ali</h3>
+            <p class="role">student</p>
+            <a href="profile.html" class="btn">view profile</a>
+        </div>
+
+        <nav class="navbar">
+            <a href="home.html"><i class="fas fa-home"></i><span>home</span></a>
+            <a href="courses.html"><i class="fas fa-graduation-cap"></i><span>courses</span></a>
+            <a href="teachers.html"><i class="fas fa-chalkboard-user"></i><span>teachers</span></a>
+            <a href="about.html"><i class="fas fa-question"></i><span>about</span></a>
+            <a href="contact.html"><i class="fas fa-headset"></i><span>contact us</span></a>
+        </nav>
+
+    </div>
+
+    <section class="watch-video">
+        <div class="video-container">
+            <div class="video" id="video-container">
+                <!-- Le contenu sera inséré ici dynamiquement -->
+            </div>
+            <h3 class="title" id="video-title">Titre de la vidéo</h3>
+            <div class="info">
+                <p class="date"><i class="fas fa-calendar"></i><span id="video-date">Date</span></p>
+                <p class="date"><i class="fas fa-heart"></i><span>44 likes</span></p>
+            </div>
+            <div class="tutor">
+                <img src="images/pic-2.jpg" alt="">
+                <div>
+                    <h3>Nom du tuteur</h3>
+                    <span>Developer</span>
+                </div>
+            </div>
+            <form action="" method="post" class="flex">
+                <a href="playlist.html" class="inline-btn">Voir playlist</a>
+                <button><i class="far fa-heart"></i><span>J'aime</span></button>
+            </form>
+            <p class="description">
+                Description of the video's course...
+            </p>
+        </div>
+    </section>
+
+
+
+
+    <section class="comments">
+        <h1 class="heading">Add Comment</h1>
+        <form id="comment-form" class="add-comment">
+            <textarea id="comment-box" placeholder="Enter your comment" required maxlength="1000" cols="30" rows="10"></textarea>
+            <input type="submit" value="Add Comment" class="inline-btn">
+        </form>
+
+        <h1 class="heading">Comments</h1>
+        <div id="comments-container" class="box-container">
+            <!-- User comments will be appended here -->
+        </div>
+    </section>
+
+    <footer class="footer">
+        <!-- Footer content -->
+    </footer>
+
+    <script>
+        // Function to get videoId from URL
+        function getVideoIdFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('videoId');
+        }
+
+        // Fonction pour intégrer une vidéo YouTube
+        function embedYouTubeVideo(url) {
+            const videoContainer = document.getElementById('video-container');
+            const videoId = new URL(url).searchParams.get('v'); // Extraire l'ID de la vidéo YouTube
+            const iframe = document.createElement('iframe');
+            iframe.src = `https://www.youtube.com/embed/${videoId}`;
+            iframe.width = "100%";
+            iframe.height = "500px";
+            iframe.allowFullscreen = true;
+            videoContainer.appendChild(iframe);
+        }
+
+        // Fonction pour charger les informations de la vidéo
+        async function fetchVideoDetails() {
+            const videoId = getVideoIdFromURL();
+            if (!videoId) {
+                console.error('Video ID is missing in the URL');
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:5000/videos/${videoId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch video details');
+                }
+                const video = await response.json();
+
+                // Afficher la vidéo (différencier YouTube ou vidéo locale)
+                const videoContainer = document.getElementById('video-container');
+                if (video.url.includes('youtube.com')) {
+                    embedYouTubeVideo(video.url);
+                } else {
+                    const videoElement = document.createElement('video');
+                    videoElement.src = video.url;
+                    videoElement.controls = true;
+                    videoElement.width = "100%";
+                    videoElement.poster = "images/post-1-1.png";
+                    videoContainer.appendChild(videoElement);
+                }
+
+                // Mettre à jour le titre et la date
+                document.getElementById('video-title').innerText = video.title;
+                document.getElementById('video-date').innerText = new Date(video.date).toLocaleDateString();
+            } catch (error) {
+                console.error('Error fetching video details:', error);
+            }
+        }
+
+
+        // Fetch comments
+        async function fetchComments(videoId) {
+            try {
+                const response = await fetch(`http://localhost:5000/api/comments/${videoId}`);
+                const comments = await response.json();
+                const commentsContainer = document.getElementById('comments-container');
+                commentsContainer.innerHTML = ''; // Clear previous comments
+
+                comments.forEach(comment => {
+                    const commentBox = document.createElement('div');
+                    commentBox.classList.add('box');
+                    commentBox.innerHTML = `
+                        <div class="user">
+                            <img src="images/pic-1.jpg" alt="User Avatar">
+                            <div>
+                                <h3>${comment.username}</h3>
+                                <span>${new Date(comment.date).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                        <div class="comment-box">${comment.comment}</div>
+                    `;
+                    commentsContainer.appendChild(commentBox);
+                });
+            } catch (error) {
+                console.error('Error fetching comments:', error);
+            }
+        }
+
+
+
+        // Add new comment
+        document.getElementById('comment-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const videoId = getVideoIdFromURL();
+            const commentText = document.getElementById('comment-box').value;
+
+            try {
+                const response = await fetch('http://localhost:5000/api/comments', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        videoId,
+                        username: 'Khila Ali',
+                        comment: commentText
+                    })
+                });
+
+                if (response.ok) {
+                    document.getElementById('comment-box').value = ''; // Clear comment box
+                    fetchComments(videoId); // Refresh comments
+                }
+            } catch (error) {
+                console.error('Error adding comment:', error);
+            }
+        });
+
+
+
+        window.onload = function() {
+            // Appel de la fonction pour récupérer les détails de la vidéo
+            fetchVideoDetails();
+
+            // Extraction de l'ID de la vidéo et chargement des commentaires
+            const videoId = getVideoIdFromURL();
+            console.log("Chargement des commentaires pour la vidéo : " + videoId);
+            fetchComments(videoId);
+        };
+    </script>
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'ar,en,fr',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+    </script>
+
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+
+</html>

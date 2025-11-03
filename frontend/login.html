@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+
+    <!-- Font Awesome CDN link -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+
+    <!-- Custom CSS file link -->
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</head>
+
+<body>
+
+    <section class="form-container">
+
+        <form onsubmit="loginUser(); return false;" method="post">
+            <h3>Login Now</h3>
+            <p>Your Email <span>*</span></p>
+            <input type="email" name="email" placeholder="Enter your email" required maxlength="50" class="box">
+            <p>Your Password <span>*</span></p>
+            <input type="password" name="pass" placeholder="Enter your password" required maxlength="20" class="box">
+            <input type="submit" value="Login" class="btn">
+            <a href="register.html" class="option-btn">register</a>
+        </form>
+
+
+    </section>
+
+
+    <!-- Custom JS file link -->
+    <script src="js/script.js"></script>
+    <script>
+        async function loginUser() {
+            const email = document.querySelector('input[name="email"]').value;
+            const password = document.querySelector('input[name="pass"]').value;
+
+            const response = await fetch('http://localhost:5000/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email,
+                    password
+                }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                if (data.role === 'student') {
+                    window.location.href = 'home.html';
+                } else if (data.role === 'teacher') {
+                    window.location.href = 'ajouter_cours.html';
+                }
+            } else {
+                Swal.fire({
+                    title: 'Error!',
+                    text: `Error : ${data.message}`,
+                    icon: 'error',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true
+                });
+            }
+        }
+    </script>
+
+</body>
+
+</html>
